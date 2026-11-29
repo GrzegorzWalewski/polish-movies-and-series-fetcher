@@ -6,8 +6,14 @@
  * cf/src/jsunpacker.ts. Pure functions, no network.
  */
 
+// Tail `, 0, {})` is present in the 6-arg Dean Edwards variant but omitted
+// by the 4-arg one (lulustream/lplaygo emits `.split('|'))`), so it is
+// optional. String content is delimiter-agnostic: a single-quoted packed
+// string routinely contains raw `"` (lplaygo: `25:"z://…"`), so the content
+// class may only exclude the backslash — the lazy loop + `\1` backreference
+// close the string at the first UNescaped delimiter.
 const PACKED_RE =
-  /eval\s*\(\s*function\s*\(\s*p\s*,\s*a\s*,\s*c\s*,\s*k\s*,\s*e\s*,\s*[^)]+\s*\)\s*\{[\s\S]*?while\s*\([^)]*\)[\s\S]*?return\s+p[\s\S]*?\}\s*\(\s*(['"])((?:\\.|[^'"])*)\1\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(['"])((?:\\.|[^'"])*)\5\.split\(['"]\|['"]\)\s*,\s*\d+\s*,\s*\{\}\s*\)\s*\)/;
+  /eval\s*\(\s*function\s*\(\s*p\s*,\s*a\s*,\s*c\s*,\s*k\s*,\s*e(?:\s*,\s*[^)]+)?\s*\)\s*\{[\s\S]*?while\s*\([^)]*\)[\s\S]*?return\s+p[\s\S]*?\}\s*\(\s*(['"])((?:\\.|[^\\])*?)\1\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(['"])((?:\\.|[^\\])*?)\5\.split\(['"]\|['"]\)(?:\s*,\s*\d+\s*,\s*\{\})?\s*\)\s*\)/;
 
 /**
  * Base62-ish token encoding packer uses (0-9, a-z, A-Z) — same alphabet as

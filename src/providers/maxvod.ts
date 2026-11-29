@@ -138,10 +138,10 @@ export const maxvod: Provider = {
     const results: StreamResult[] = [];
     const seen = new Set<string>();
     // long shows list every dubbed/lektor variant per quality — cap the
-    // emission (best sources first, sortSources sorts video>iframe, quality desc)
-    for (const s of sources.slice(0, 6)) {
-      // 'original' variant = ad-supported iframe twin of a direct source
-      if (s.variant === 'original') continue;
+    // emission (best sources first, sortSources sorts video>iframe, quality desc).
+    // Drop 'original' twins (ad-iframe copies of direct sources) BEFORE the
+    // slice so they don't waste one of the 6 emission slots.
+    for (const s of sources.filter((s) => s.variant !== 'original').slice(0, 6)) {
       const url = toPlayUrl(s.uuid, false);
       if (seen.has(url)) continue;
       seen.add(url);

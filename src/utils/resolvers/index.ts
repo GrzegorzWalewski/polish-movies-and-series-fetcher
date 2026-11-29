@@ -17,6 +17,7 @@ import { resolveOkru, okruEmbedHosts } from './okru.js';
 import { resolveTvpVod, tvpVodEmbedHosts } from './tvpvod.js';
 import { resolveMaxvod, maxvodEmbedHosts } from './maxvod.js';
 import { resolveVidneo, vidneoEmbedHosts } from './vidneo.js';
+import { resolveIframeWrapper, iframeWrapperEmbedHosts } from './iframe-wrapper.js';
 
 export interface ResolvedMedia {
   url: string;
@@ -83,6 +84,7 @@ const embedRegistry: { hosts: string[]; resolver: EmbedResolver }[] = [
   { hosts: tvpVodEmbedHosts, resolver: { resolve: resolveTvpVod } },
   { hosts: maxvodEmbedHosts, resolver: { resolve: resolveMaxvod } },
   { hosts: vidneoEmbedHosts, resolver: { resolve: resolveVidneo } },
+  { hosts: iframeWrapperEmbedHosts, resolver: { resolve: resolveIframeWrapper } },
 ];
 
 /**

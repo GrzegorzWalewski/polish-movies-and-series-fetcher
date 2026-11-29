@@ -1,16 +1,20 @@
 /**
- * VidMoLy resolver (vidmoly.me/.to/.net): embed page has a JWPlayer-style
+ * VidMoLy resolver (vidmoly.me/.to/.net/.biz): embed page has a JWPlayer-style
  * `sources: [{file: "<master m3u8>"}]`; optionally pick the highest-bandwidth
  * variant from the master playlist. Algorithm reimplemented from film-docker.
+ *
+ * Quote style varies per TLD: .me/.to/.net pages emit `[{file: "…"}]`
+ * (double quotes) while .biz (maxvod's current hoster) emits
+ * `[{ file: '…' }]` with single quotes — extractHlsUrl accepts both.
  */
 
 import { fetchEmbedText, type ResolvedMedia } from './index.js';
 
-export const vidmolyEmbedHosts = ['vidmoly.me', 'vidmoly.to', 'vidmoly.net'];
+export const vidmolyEmbedHosts = ['vidmoly.me', 'vidmoly.to', 'vidmoly.net', 'vidmoly.biz'];
 
 /** Pure — exported for tests. */
 export function extractHlsUrl(html: string): string | null {
-  return /sources\s*:\s*\[\{file:\s*"([^"]+)"/.exec(html)?.[1] ?? null;
+  return /sources\s*:\s*\[\s*\{\s*file\s*:\s*(['"])([^'"]+)\1/.exec(html)?.[2] ?? null;
 }
 
 interface Variant {

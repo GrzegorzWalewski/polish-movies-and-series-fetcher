@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+  SYNTHETIC fixture — no live capture exists (2026-11-29): every sampled
+  savefiles.com file was already deleted hoster-side ("File is no longer
+  available…"), so the /dl stage-2 player page could not be observed live.
+  Shape modeled on the savefiles player family per ResolveURL savefiles.py
+  (fix #1326): a plain jwplayer setup whose sources entry carries the
+  single-quoted master HLS URL.
+-->
+<html>
+<head>
+  <title>kbeB3PWa3Tn2 - Lulustream.mp4</title>
+  <style>body{margin:0;padding:0;background:#000;overflow:hidden}#vplayer{position:fixed;top:0;left:0;width:100%;height:100%}</style>
+</head>
+<body>
+  <div id="vplayer"></div>
+  <script src="/js/jquery.min.js"></script>
+  <script type='text/javascript' src='/player/jw8/jwplayer.js?v=2'></script>
+  <script type="text/javascript">
+  var file_code = '3i726hrjbz0g';
+  var usr_id = 471024;
+  jwplayer("vplayer").setup({
+    sources: [{ file: 'https://cdn-01.savefiles.com/hls2/03/02120/3i726hrjbz0g_n/master.m3u8?t=synthetic-token&oAoE8qTZ89l&s=1795952700&e=43200&sp=0&asn=13110' }],
+    image: "https://img.savefiles.com/3i726hrjbz0g.jpg",
+    label: "1080p HD",
+    width: "100%",
+    height: "100%",
+    primary: "html5",
+    hlshtml: "true",
+    androidhls: "true",
+    preload: "none",
+    stretching: "uniform",
+    skin: { name: "alaska" }
+  });
+  </script>
+</body>
+</html>
