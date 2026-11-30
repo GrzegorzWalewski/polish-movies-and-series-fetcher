@@ -14,6 +14,25 @@ export type {
 } from './types.js';
 export { CloudflareBlockedError } from './types.js';
 
+// tvp api — shared vod.tvp.pl plumbing (provider, embed resolver, addon)
+export {
+  TVP_API_BASE,
+  TVP_COMMON_QUERY,
+  TVP_CATEGORY_SERIES,
+  TVP_CATEGORY_MOVIES,
+  tvpSearchUrl,
+  tvpSeasonsUrl,
+  tvpEpisodesUrl,
+  tvpPlaylistUrl,
+  tvpCatalogUrl,
+  tvpProductUrl,
+  parseTvpPlaylist,
+  type TvpSearchItem,
+  type TvpSeason,
+  type TvpEpisode,
+  type TvpCatalogResponse,
+} from './utils/tvp-api.js';
+
 // tmdb
 export {
   searchTmdbCandidates,

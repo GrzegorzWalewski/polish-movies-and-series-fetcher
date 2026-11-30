@@ -13,6 +13,7 @@ import { freedisc } from './freedisc.js';
 import { cdaHd } from './cda-hd.js';
 import { telekino } from './telekino.js';
 import { vider } from './vider.js';
+import { tvp } from './tvp.js';
 import { iitv } from './iitv.js';
 import { dokumentalne } from './dokumentalne.js';
 import { mm35 } from './mm35.js';
@@ -33,6 +34,10 @@ export const providers: Provider[] = [
   cdaHd,
   telekino,
   vider,
+  // vod.tvp.pl direct — must sit AHEAD of iitv: for TVP titles it emits the
+  // same official streams as direct signed rows, so they outrank iitv's
+  // embed-based links in the result order
+  tvp,
   iitv,
   dokumentalne,
   mm35,

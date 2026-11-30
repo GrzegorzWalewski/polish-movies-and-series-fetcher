@@ -13,6 +13,10 @@
  * The tokenized HLS master URL is playable bare (signed, ~1 day expiry).
  */
 
+// API base + playlist parsing are shared with the direct tvp provider —
+// one source of truth for the vod.tvp.pl JSON API contract.
+import { TVP_API_BASE, parseTvpPlaylist, tvpPlaylistUrl } from '../tvp-api.js';
+
 import { fetchEmbedText, type ResolvedMedia } from './index.js';
 
 export const tvpVodEmbedHosts = ['vod.tvp.pl', 'www.vod.tvp.pl'];
@@ -34,33 +38,18 @@ export async function resolveTvpVod(
 ): Promise<ResolvedMedia | null> {
   const productId = extractTvpProductId(url);
   if (!productId) return null;
-  const api = 'https://vod.tvp.pl/api';
 
   // existence check (also rejects premium/DRM-gated items cheaply)
-  const detail = await fetchEmbedText(`${api}/products/${productId}?platform=ANDROID`, {
-    timeoutMs,
-  });
-  if (!detail || !detail.ok) return null;
-
-  const playlist = await fetchEmbedText(
-    `${api}/products/${productId}/videos/playlist?platform=BROWSER&videoType=MOVIE`,
+  const detail = await fetchEmbedText(
+    `${TVP_API_BASE}/products/${productId}?platform=ANDROID`,
     { timeoutMs }
   );
+  if (!detail || !detail.ok) return null;
+
+  const playlist = await fetchEmbedText(tvpPlaylistUrl(productId), { timeoutMs });
   if (!playlist || !playlist.ok) return null;
-  let data: { sources?: Record<string, { src?: string }[] | { src?: string }> };
-  try {
-    data = JSON.parse(playlist.text);
-  } catch {
-    return null;
-  }
-  const sources = data.sources;
-  if (!sources) return null;
-  const pick = (k: string): string | null => {
-    const s = sources[k];
-    if (Array.isArray(s)) return s[0]?.src ?? null;
-    return (s as { src?: string } | undefined)?.src ?? null;
-  };
-  const src = pick('HLS') ?? pick('DASH');
-  if (!src) return null;
-  return { url: src };
+  // HLS-first/DASH-fallback pick + malformed-body handling live in the
+  // shared module — same semantics as the direct tvp provider's rows
+  const src = parseTvpPlaylist(playlist.text);
+  return src ? { url: src } : null;
 }

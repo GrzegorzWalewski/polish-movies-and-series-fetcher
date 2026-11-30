@@ -57,6 +57,7 @@ Interactive flow: type a query → pick the right TMDB result (Polish and Englis
 | [maxvod.tv](https://maxvod.tv/) | movies + series |
 | [telekino.top](https://telekino.top/) | series; newest episodes login-gated |
 | [virpe.cc](https://virpe.cc/) | Polish TV focus |
+| [vod.tvp.pl](https://vod.tvp.pl/) | official TVP VOD — movies + series as direct signed HLS via its JSON API (free content only; some titles PL-geo-locked) |
 | [iitv.info](https://iitv.info/) | series only |
 | [freedisc.pl](https://freedisc.pl/) | user uploads; geo-blocked outside Poland |
 | [premiumsmart.eu](https://premiumsmart.eu/) | JSON API |
