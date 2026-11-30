@@ -17,6 +17,9 @@ export interface FetchOptions {
   headers?: Record<string, string>;
   /** value of a Cookie header, e.g. "cf_clearance=...; PHPSESSID=..." */
   cookie?: string;
+  /** explicit User-Agent — wins over the solved context UA and the default
+   * UA without pinning provider identity (the FlareSolverr solve stays on) */
+  userAgent?: string;
   timeoutMs?: number;
   retries?: number;
   /** base URL for detecting Cloudflare in error messages */
@@ -50,8 +53,8 @@ export function isCloudflareChallenge(html: string): boolean {
  * True when the provider pins its own identity via explicit headers
  * (Cookie header or User-Agent). cf_clearance is UA-bound, so such callers
  * never get solved-context injection or solving — their creds win untouched.
- * Note: opts.cookie (session cookies) does NOT count — it merges with the
- * FlareSolverr-solved cf_clearance instead.
+ * Note: opts.cookie (session cookies) and opts.userAgent do NOT count —
+ * they merge with / override the FlareSolverr-solved context instead.
  */
 export function providerOwnsIdentity(opts: FetchOptions): boolean {
   return Boolean(opts.headers?.Cookie || opts.headers?.['User-Agent']);
@@ -82,6 +85,7 @@ export function mergeCookieHeaders(
 /**
  * Build request headers, optionally merging a solved FlareSolverr context
  * (its UA + cf_clearance cookie) with the provider's own session cookies.
+ * An explicit opts.userAgent still wins over the solved UA.
  * Pure — exported for tests.
  */
 export function buildRequestHeaders(
@@ -91,7 +95,7 @@ export function buildRequestHeaders(
   const { headers = {}, cookie } = opts;
   const mergedCookie = mergeCookieHeaders(ctx?.cookieHeader, cookie);
   return {
-    'User-Agent': ctx?.userAgent ?? DEFAULT_UA,
+    'User-Agent': opts.userAgent ?? ctx?.userAgent ?? DEFAULT_UA,
     Accept:
       'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     'Accept-Language': 'pl-PL,pl;q=0.9,en-US;q=0.8,en;q=0.7',
@@ -120,10 +124,23 @@ export async function fetchPage(
   const method = (opts.method ?? 'GET').toUpperCase();
   const ownsIdentity = providerOwnsIdentity(opts);
   const canSolve = method === 'GET' && !ownsIdentity;
+  // Solver configured, but solving is unavailable for this request — say so
+  // in the error instead of implying the solver was never set up.
+  const solveSkippedNote =
+    !canSolve && configured()
+      ? ownsIdentity
+        ? 'provider identity headers (Cookie/User-Agent) are set'
+        : 'the request is not a GET'
+      : undefined;
   let solveErrorNote: string | undefined;
   let solveAttempted = false;
   const cfError = () =>
-    new CloudflareBlockedError(site ?? host, cookieHint, solveErrorNote);
+    new CloudflareBlockedError(
+      site ?? host,
+      cookieHint,
+      solveErrorNote,
+      solveSkippedNote
+    );
 
   /** Solve the challenge; with provider cookies, re-fetch with merged creds */
   const solveFallback = async (): Promise<Response> => {

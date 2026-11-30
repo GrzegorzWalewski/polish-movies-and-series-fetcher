@@ -156,18 +156,23 @@ function hostname(url: string): string {
 
 function fetchOpts(): {
   headers: Record<string, string>;
+  cookie?: string;
+  userAgent?: string;
   site: string;
   cookieHint: string;
 } {
+  // cookieHeader() loads .env — call it before reading UA_ENV so both vars
+  // see the same environment.
+  const cookie = cookieHeader();
   const ua = process.env[UA_ENV]?.trim();
   return {
-    headers: {
-      // No UA by default: lets fetchPage's FlareSolverr path apply its solved
-      // context; when CDA_HD_CC_UA is set the provider owns its identity.
-      ...(ua ? { 'User-Agent': ua } : {}),
-      'Accept-Language': 'pl,en;q=0.8',
-      ...(cookieHeader() ? { Cookie: cookieHeader()! } : {}),
-    },
+    // No explicit headers.Cookie/User-Agent: those pin provider identity and
+    // disable fetchPage's automatic FlareSolverr solve. The manual cookie/UA
+    // ride via opts.cookie/opts.userAgent instead — they merge with (and win
+    // over) the solved cf_clearance context without blocking the solve.
+    headers: { 'Accept-Language': 'pl,en;q=0.8' },
+    ...(cookie ? { cookie } : {}),
+    ...(ua ? { userAgent: ua } : {}),
     site: 'cda-hd.cc',
     cookieHint: cookieHint(),
   };

@@ -49,17 +49,30 @@ export class CloudflareBlockedError extends Error {
   constructor(
     public site: string,
     cookieHint?: string,
-    /** reason appended when a FlareSolverr solve was attempted and failed */
-    flaresolverrNote?: string
+    /** reason when a FlareSolverr solve was attempted and failed */
+    flaresolverrNote?: string,
+    /** reason the automatic FlareSolverr solve was not attempted although
+     * the solver is configured (e.g. provider identity headers are set) */
+    solveSkippedNote?: string
   ) {
-    const solveFailed = flaresolverrNote
-      ? ` — FlareSolverr solve failed: ${flaresolverrNote}`
-      : '';
-    super(
-      cookieHint
-        ? `${site} is protected by Cloudflare — set ${cookieHint} to access it${solveFailed}`
-        : `${site} is protected by Cloudflare — set FLARESOLVERR_URL (e.g. http://localhost:8191) to auto-bypass, or copy cf_clearance cookies manually${solveFailed}`
-    );
+    const hint = cookieHint
+      ? `set ${cookieHint} to access it`
+      : 'set FLARESOLVERR_URL (e.g. http://localhost:8191) to auto-bypass, or copy cf_clearance cookies manually';
+    let message: string;
+    if (flaresolverrNote) {
+      // A solve was attempted and failed — that IS the incident, so lead
+      // with it; the manual-cookie hint is only the fallback plan.
+      message = `${site} is protected by Cloudflare — FlareSolverr solve failed: ${flaresolverrNote}${
+        cookieHint ? ` — alternatively set ${cookieHint} to access it` : ''
+      }`;
+    } else if (solveSkippedNote) {
+      // Solver configured but no solve ran for this request — keep the hint
+      // first and explain why nothing was solved automatically.
+      message = `${site} is protected by Cloudflare — ${hint} (automatic FlareSolverr solve skipped: ${solveSkippedNote})`;
+    } else {
+      message = `${site} is protected by Cloudflare — ${hint}`;
+    }
+    super(message);
     this.name = 'CloudflareBlockedError';
   }
 }

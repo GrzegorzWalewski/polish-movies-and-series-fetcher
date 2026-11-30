@@ -29,6 +29,16 @@ describe('providerOwnsIdentity', () => {
       false
     );
   });
+
+  it('is false for opts.cookie/opts.userAgent — they do not pin identity', () => {
+    expect(providerOwnsIdentity({ userAgent: 'ManualUA/1.0' })).toBe(false);
+    expect(
+      providerOwnsIdentity({
+        cookie: 'cf_clearance=manual',
+        userAgent: 'ManualUA/1.0',
+      })
+    ).toBe(false);
+  });
 });
 
 describe('buildRequestHeaders', () => {
@@ -95,6 +105,28 @@ describe('buildRequestHeaders', () => {
     expect(h.Cookie).toBe('a=1');
     expect(h.Referer).toBe('https://x.pl/');
   });
+
+  it('opts.userAgent wins over the solved context UA and the default UA', () => {
+    const h = buildRequestHeaders({ userAgent: 'ManualUA/1.0' }, solvedCtx);
+    expect(h['User-Agent']).toBe('ManualUA/1.0');
+  });
+
+  it('opts.userAgent + opts.cookie: manual values take precedence over the solver context', () => {
+    const h = buildRequestHeaders(
+      { cookie: 'cf_clearance=manual; PHPSESSID=s1', userAgent: 'ManualUA/1.0' },
+      solvedCtx
+    );
+    expect(h['User-Agent']).toBe('ManualUA/1.0');
+    expect(h.Cookie).toBe('cf_clearance=manual; PHPSESSID=s1');
+  });
+
+  it('explicit headers.User-Agent still wins over opts.userAgent (identity pinning)', () => {
+    const h = buildRequestHeaders(
+      { userAgent: 'ManualUA/1.0', headers: { 'User-Agent': 'PlayStation 4' } },
+      solvedCtx
+    );
+    expect(h['User-Agent']).toBe('PlayStation 4');
+  });
 });
 
 describe('isCloudflareChallenge (regression)', () => {
@@ -130,14 +162,14 @@ describe('CloudflareBlockedError messages', () => {
     );
   });
 
-  it('with cookieHint + solve failure note', () => {
+  it('with cookieHint + solve failure: leads with the solver failure, cookie hint is the fallback', () => {
     const err = new CloudflareBlockedError(
       'cda-hd.cc',
       'CDA_HD_CC_COOKIE=...',
       'FlareSolverr returned invalid JSON (HTTP 502)'
     );
     expect(err.message).toBe(
-      'cda-hd.cc is protected by Cloudflare — set CDA_HD_CC_COOKIE=... to access it — FlareSolverr solve failed: FlareSolverr returned invalid JSON (HTTP 502)'
+      'cda-hd.cc is protected by Cloudflare — FlareSolverr solve failed: FlareSolverr returned invalid JSON (HTTP 502) — alternatively set CDA_HD_CC_COOKIE=... to access it'
     );
   });
 
@@ -148,14 +180,38 @@ describe('CloudflareBlockedError messages', () => {
     );
   });
 
-  it('without cookieHint + solve failure note', () => {
+  it('without cookieHint + solve failure: leads with the solver failure only', () => {
     const err = new CloudflareBlockedError(
       'zaluknij.cc',
       undefined,
       'FlareSolverr could not solve zaluknij.cc: Challenge is not detected!'
     );
     expect(err.message).toBe(
-      'zaluknij.cc is protected by Cloudflare — set FLARESOLVERR_URL (e.g. http://localhost:8191) to auto-bypass, or copy cf_clearance cookies manually — FlareSolverr solve failed: FlareSolverr could not solve zaluknij.cc: Challenge is not detected!'
+      'zaluknij.cc is protected by Cloudflare — FlareSolverr solve failed: FlareSolverr could not solve zaluknij.cc: Challenge is not detected!'
+    );
+  });
+
+  it('solve skipped (identity headers) + cookieHint: hint first, skip explained', () => {
+    const err = new CloudflareBlockedError(
+      'cda-hd.cc',
+      'CDA_HD_CC_COOKIE=...',
+      undefined,
+      'provider identity headers (Cookie/User-Agent) are set'
+    );
+    expect(err.message).toBe(
+      'cda-hd.cc is protected by Cloudflare — set CDA_HD_CC_COOKIE=... to access it (automatic FlareSolverr solve skipped: provider identity headers (Cookie/User-Agent) are set)'
+    );
+  });
+
+  it('solve skipped (identity headers), no cookieHint: FLARESOLVERR_URL hint + skip explained', () => {
+    const err = new CloudflareBlockedError(
+      'cda-hd.cc',
+      undefined,
+      undefined,
+      'provider identity headers (Cookie/User-Agent) are set'
+    );
+    expect(err.message).toBe(
+      'cda-hd.cc is protected by Cloudflare — set FLARESOLVERR_URL (e.g. http://localhost:8191) to auto-bypass, or copy cf_clearance cookies manually (automatic FlareSolverr solve skipped: provider identity headers (Cookie/User-Agent) are set)'
     );
   });
 });
