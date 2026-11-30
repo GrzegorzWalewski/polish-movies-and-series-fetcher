@@ -20,6 +20,8 @@ export const doodEmbedHosts = [
   // DoodStream-family alias fronts (maxvod iframe rows land here via
   // myvidplay.com → playmogo.com redirects)
   'myvidplay.com', 'playmogo.com',
+  // 301s straight to playmogo.com/e/<same-id> — same flow via redirect-follow
+  'do7go.com',
 ];
 
 const ALPHABET =

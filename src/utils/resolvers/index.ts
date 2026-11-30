@@ -18,6 +18,8 @@ import { resolveTvpVod, tvpVodEmbedHosts } from './tvpvod.js';
 import { resolveMaxvod, maxvodEmbedHosts } from './maxvod.js';
 import { resolveVidneo, vidneoEmbedHosts } from './vidneo.js';
 import { resolveIframeWrapper, iframeWrapperEmbedHosts } from './iframe-wrapper.js';
+import { resolveVtbe, vtbeEmbedHosts } from './vtbe.js';
+import { resolveVeev, veevEmbedHosts } from './veev.js';
 
 export interface ResolvedMedia {
   url: string;
@@ -85,6 +87,8 @@ const embedRegistry: { hosts: string[]; resolver: EmbedResolver }[] = [
   { hosts: maxvodEmbedHosts, resolver: { resolve: resolveMaxvod } },
   { hosts: vidneoEmbedHosts, resolver: { resolve: resolveVidneo } },
   { hosts: iframeWrapperEmbedHosts, resolver: { resolve: resolveIframeWrapper } },
+  { hosts: vtbeEmbedHosts, resolver: { resolve: resolveVtbe } },
+  { hosts: veevEmbedHosts, resolver: { resolve: resolveVeev } },
 ];
 
 /**

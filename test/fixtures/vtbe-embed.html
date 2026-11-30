@@ -1,0 +1,189 @@
+<HTML>
+<HEAD>
+<meta name="og:description" content="Game Of Thrones S01E01 PL at vTube.to">
+<meta name="og:type" content="video.movie">
+<meta name="og:url" content="https://vtbe.to/ymsk5w5jxorw">
+<meta name="og:sitename" content="vTube.to">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Game Of Thrones S01E01 PL">
+<meta name="twitter:description" content="Game Of Thrones S01E01 PL at vTube.to">
+<meta name="og:image" content="https://str12.vtube.network/i/02/00451/ymsk5w5jxorw.jpg">
+<meta name="twitter:image" content="https://str12.vtube.network/i/02/00451/ymsk5w5jxorw.jpg">
+<meta name="description" content="Game Of Thrones S01E01 PL">
+<meta name="robots" content="nofollow, noindex">
+<link rel="stylesheet" type="text/css" href="/css/main.css">
+<script language="JavaScript" type="text/javascript" CHARSET="UTF-8" src="/js/jquery.min.js"></script>
+<script language="JavaScript" type="text/javascript" src="/js/xupload.js"></script>
+<script language="JavaScript" type="text/javascript" CHARSET="UTF-8" src="/js/jquery.cookie.js"></script>
+<script>
+$.cookie('file_id', '2259675', { expires: 10 });
+$.cookie('aff', '10282', { expires: 10 });
+
+</script>
+
+<style>
+#vplayer{
+   height:100%!important;
+}
+</style>
+
+</HEAD>
+<body style="background:transparent; margin: 0; padding: 0;">
+
+
+
+
+
+    <div style="position:relative;">
+
+
+
+
+		<div id="adbd" class="overdiv">
+			<div>Disable ADBlock plugin and allow pop-ups in your browser to watch video</div>
+		</div>
+
+		<div id="play_limit_box">
+		<a href="https://vtube.network/premium.html" target="_blank">Upgrade you account</a> to watch videos with no limits!
+		</div>
+
+    <script type='text/javascript' src='https://content.jwplatform.com/libraries/QpLbHLbV.js'></script>
+                
+                <div id='vplayer' style="width:100%;height:100%;text-align:center;"><img src="https://str12.vtube.network/i/02/00451/ymsk5w5jxorw.jpg" style="width:100%;height:100%;"></div>
+
+    </div>
+
+
+
+
+<script type='text/javascript'>
+  jwplayer("vplayer").setup({
+    sources: [{file:"https://str12.vtube.network/hls/,x5s4zc35ijyki6cgao34rmviov4kgmrw6565qmfg6p4w3xqyhvsfaqdm27uq,.urlset/master.m3u8"}],
+    image: "https://str12.vtube.network/i/02/00451/ymsk5w5jxorw.jpg",
+    controls: "true",
+    width: "100%",
+    height: "100%", 
+    stretching: "uniform",
+    duration: "3697.24",
+    preload: 'auto',
+    androidhls: "true",
+    hlshtml: "true",
+    primary: "html5",
+    abouttext: "vTube.to",
+    aboutlink: "https://vtube.to",
+    startparam: "start"
+    
+    ,tracks: [{file: "/dl?op=get_slides&length=3697.24&url=https://str12.vtube.network/i/02/00451/ymsk5w5jxorw0000.jpg", kind: "thumbnails"}]
+    ,"advertising": {"tag": "https://tsyndicate.com/do2/769dfbafe2ef479987cf86e841b95842/vast?subid=vtube",  "client": "vast", "vpaidmode": "enabled", "preloadAds": true},logo: {file:"/images/vtube-vip.svg", link:"https://blog.vtube.network/2023/07/13/vtube-premium-account-vpn/", position:"bottom-right", margin:"5"},cast: {},playbackRateControls: true, playbackRates: [0.5,1,2,3]
+  });
+var vvplay,vvad,x2ok=0;
+var vastdone1=0,vastdone2=0;
+var player = jwplayer();
+player.on('time', function(x) { 
+    if(5>0 && x.position>=5 && vvad!=1){vvad=1;$('div.video_ad_fadein').fadeIn('slow');}
+    if(x2ok==0 && x.position>=462 && x.position<=(462+2)){x2ok=x.position;}
+    
+});
+player.on('play', function(x) { doPlay(x); });
+player.on('complete', function() { $('div.video_ad').show();  });
+
+function doPlay(x)
+{
+  $('div.video_ad').hide();
+  if(vvplay)return;
+  vvplay=1;
+  adb=0;
+  if( window.cRAds === undefined ){ adb=1; }
+  $.get('https://vtbe.to/dl?op=view&file_code=ymsk5w5jxorw&hash=2259675-109-173-1795956277-261ce735f73b120c55de0be18eca08b3&embed=1&adb='+adb, function(data) {$('#fviews').html(data);} );
+  
+  
+  //setTimeout("set_audio_track('English')", 500 );
+}
+
+function set_audio_track()
+{
+  var tracks=player.getAudioTracks(track_name);
+  console.log(tracks);
+  if(tracks.length>1){
+  	for(i=0;i<tracks.length;i++){ if(tracks[i].name==track_name){ console.log('!!='+i); player.setCurrentAudioTrack(i); } }
+  }
+}
+
+    player.on('ready', function(){
+    		jwplayer().addButton(
+    "/player8/ff.png",
+    "Forward 10 sec", 
+    function() {
+        jwplayer().seek( jwplayer().getPosition()+10 );
+    },
+    "ff11"
+);
+$("div[button=ff11]").detach().insertAfter('.jw-icon-rewind');
+
+jwplayer().addButton(
+    "/player8/fr.png",
+    "Rewind 10 sec", 
+    function() {
+    	var tt = jwplayer().getPosition()-10;
+    	if(tt<0)tt=0;
+        jwplayer().seek( tt );
+    },
+    "ff00"
+);
+$("div[button=ff00]").detach().insertAfter('.jw-icon-rewind');
+
+
+            //var mybtn=$("<div style='padding-left: 5px; margin-right: 5px; margin-top: 10px; background-image: url(/images/ico.png);background-repeat: no-repeat;' class='jw-icon jw-icon-inline jw-button-color jw-reset jw-icon-logo'></div>");
+            //mybtn.click(showCCform);
+            //$(".jw-controlbar-right-group").append(mybtn);
+    });
+
+jwplayer().addButton(
+    "/images/vtube-download.svg",
+    "Download", 
+    function() {
+        //window.top.location.href = 'https://vtbe.to/ymsk5w5jxorw';
+        var win = window.open('https://vtbe.to/ymsk5w5jxorw', '_blank');
+  		win.focus();
+    },
+    "download11"
+);
+
+
+</script>
+
+
+
+
+<Script>
+$(function() {
+ 
+});
+</Script>
+
+
+   <script>
+(function() {
+    var script = document.createElement('script');
+    script.src = 'vtu_mini.js';
+    script.async = true;
+    script.defer = true;
+    (document.head || document.documentElement).appendChild(script);
+})();
+</script>
+
+
+ 
+
+
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DDQKZ5NKNG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-DDQKZ5NKNG');
+</script>
+</BODY></HTML>

@@ -9,7 +9,17 @@
 
 import { fetchEmbedText, type ResolvedMedia } from './index.js';
 
-export const voeEmbedHosts = ['voe.sx', '*.voe-unblk.com', '*.voeunblk.com', '*.voeunblk.net'];
+export const voeEmbedHosts = [
+  'voe.sx',
+  '*.voe-unblk.com',
+  '*.voeunblk.com',
+  '*.voeunblk.net',
+  // rotating alias fronts — ogladaj.me 302s to a caseyseemavoid.com
+  // /access/<laravel-token>?o=1 page (same VOE layout & payload)
+  'ogladaj.me',
+  'chuckle-tube.com',
+  'caseyseemavoid.com',
+];
 
 /** ROT13 on ASCII letters (self-inverse). */
 function rot13(s: string): string {
@@ -78,7 +88,11 @@ export async function resolveVoe(
 
   const m = PAYLOAD_RE.exec(page.text);
   if (m) {
-    const scriptUrl = new URL(m[2], new URL(url).origin).href;
+    // the payload's script src is RELATIVE (/js/loader.<hash>.js) — resolve
+    // it against the FINAL page origin: alias hosts (ogladaj.me) 302 to a
+    // different domain (caseyseemavoid.com/access/…) before the page is
+    // served, so the INPUT url's origin 404s here
+    const scriptUrl = new URL(m[2], new URL(page.url ?? url).origin).href;
     const script = await fetchEmbedText(scriptUrl, { headers, timeoutMs });
     const luts = script && script.ok ? LUTS_RE.exec(script.text)?.[1] : undefined;
     if (luts) {
